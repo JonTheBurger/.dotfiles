@@ -1,12 +1,23 @@
-- Secrets Manager
-    - LetsEncrypt
+# Home Lab
+
+## Docker
+
+Docker services are deployed via Docker compose in Ansible roles. They use the following directories:
+
+- `/opt/homelab/docker/<service>`, for the `compose.yaml`, `compose.override.yaml`, and `.env`
+- `/opt/homelab/etc/<service>`, for service configuration
+- `/opt/homelab/var/<service>`, for service data
+
+------------------------------------------------------------------------------------------------------------------------
+
+- OpenBao?
+- Bitwarden?
 - NextCloud
 - Grafana
     - https://nixos.wiki/wiki/Grafana
     - Prometheus
 - Minecraft
-- GitLab
-    - https://nixos.wiki/wiki/Gitlab
+- Forgeo
 - SonarQube
     - https://gist.github.com/aborsu/7ca170528686c8d11dea
 - Nexus

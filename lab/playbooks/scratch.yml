@@ -1,0 +1,8 @@
+---
+# ansible-playbook -i localhost, -c local --ask-become-pass playbooks/scratch.yml
+- name: Scratchpad
+  hosts: localhost
+  roles:
+    - role: syncthing
+      # syncthing_devices:
+      #   - name: Phone

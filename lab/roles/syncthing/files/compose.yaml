@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+---
+services:
+  syncthing:
+    image: lscr.io/linuxserver/syncthing:${SYNCTHING_TAG:-latest}
+    container_name: syncthing
+    hostname: syncthing
+    restart: unless-stopped
+    environment:
+      - PUID=${PUID:?PUID must be set}
+      - PGID=${PGID:?PGID must be set}
+      - TZ=America/New_York
+    volumes:
+      - /opt/homelab/etc/syncthing:/config
+      - /opt/homelab/var/syncthing:/data1
+    ports:
+      - 8384:8384        # Web UI
+      - 22000:22000/tcp  # TCP file transfers
+      - 22000:22000/udp  # QUIC file transfers
+      - 21027:21027/udp  # Local discovery broadcasts

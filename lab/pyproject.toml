@@ -10,7 +10,9 @@ readme = "README.md"
 # readme = { file = "README.adoc", content-type = "text/asciidoc" }
 requires-python = ">=3.14"
 dependencies = [
-
+  "ansible-core>=2.17",
+  "ansible-runner>=2.4",
+  "requests",
 ]
 
 [project.scripts]
@@ -18,13 +20,15 @@ homelab = "homelab:main"
 
 [dependency-groups]
 dev = [
+  "ansible-docsmith",
+  "ansible-lint",
   "debugpy",
-  "flake8",
-  "mypy",
-  "pylint",
+  # "flake8",
   "pyrefly",
   "pytest",
+  "pytest-ansible",
   "ruff",
+  "yamllint",
 ]
 
 [tool.flake8]

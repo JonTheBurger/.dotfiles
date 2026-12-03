@@ -1,0 +1,18 @@
+---
+- name: Install
+  ansible.builtin.import_tasks: tasks/install.yml
+  tags: [install]
+  when: syncthing_state == "present"
+
+- name: Configure
+  ansible.builtin.import_tasks: tasks/configure.yml
+  tags: [configure]
+  when: syncthing_state == "present"
+
+- name: Restart
+  ansible.builtin.import_tasks: tasks/restart.yml
+  when: syncthing_state == "restarted"
+
+- name: Clean
+  ansible.builtin.import_tasks: tasks/clean.yml
+  when: syncthing_state == "absent"

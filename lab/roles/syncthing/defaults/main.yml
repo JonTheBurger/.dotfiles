@@ -1,0 +1,30 @@
+---
+
+# Install or remove the service.
+#
+# - Type: str
+# - Required: No
+# - Default: present
+# - Choices: present, absent
+syncthing_state: present
+
+# User ID to own the service.
+#
+# - Type: str
+# - Required: No
+# - Default: id -u
+syncthing_puid: "{{ lookup('env', 'SUDO_UID') | default(ansible_facts['user_uid'], true) }}"
+
+# Group ID to own the service.
+#
+# - Type: str
+# - Required: No
+# - Default: id -g
+syncthing_pgid: "{{ lookup('env', 'SUDO_GID') | default(ansible_facts['user_gid'], true) }}"
+syncthing_folders:
+  - label: Notes
+    id: notes
+
+# syncthing_devices:
+#   - name: Phone
+#     id: XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX

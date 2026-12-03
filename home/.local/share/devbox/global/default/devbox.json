@@ -21,6 +21,7 @@
     "yaml-language-server@1.24.0",
     "ts_query_ls@3.16.0",
     "tree-sitter@0.26.9",
-    "vscode-extensions.tomblind.local-lua-debugger-vscode@0.3.3"
+    "vscode-extensions.tomblind.local-lua-debugger-vscode@0.3.3",
+    "ansible-language-server@26.6.0"
   ]
 }

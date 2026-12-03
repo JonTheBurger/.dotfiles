@@ -1,0 +1,2 @@
+---
+syncthing_cli: syncthing cli --config=/config --data=/data1

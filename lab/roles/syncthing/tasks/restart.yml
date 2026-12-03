@@ -1,0 +1,6 @@
+---
+- name: Docker Compose
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "/opt/homelab/docker/syncthing"
+    state: restarted

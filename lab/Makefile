@@ -52,6 +52,7 @@ help: ## Shows this message
 
 .venv: ## Create virtual environment for development
 	uv sync --all-extras --all-groups
+	uv run ansible-galaxy collection install -r collections/requirements.yml
 
 clean: ## Delete build artifacts
 	rm -rf .artifacts .build .cache
@@ -68,10 +69,10 @@ lint.pyrefly:
 lint.ruff:
 	uv run ruff check ${RUFF_FLAGS} .
 
-lint.mypy:
-	uv run mypy ${MYPY_FLAGS} .
+lint.ansible:
+	uv run ansible-lint
 
-lint: lint.ruff lint.pyrefly lint.mypy ## Run static analysis (lint.<tool> to run one)
+lint: lint.ruff lint.pyrefly lint.ansible ## Run static analysis (lint.<tool> to run one)
 
 test: ## Run unit tests
 	uv run pytest
@@ -85,6 +86,9 @@ format: fmt
 
 fix: fmt ## Fix auto-fixable problems
 	uv run ruff check ${RUFF_FLAGS} --fix
+
+doc: ## Generate documentation
+	uv run ansible-docsmith generate roles/syncthing
 
 run:
 	uv run homelab

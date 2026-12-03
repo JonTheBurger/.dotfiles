@@ -1,0 +1,30 @@
+---
+argument_specs:
+  main:
+    short_description: Install and configure Syncthing
+    options:
+      syncthing_state:
+        type: str
+        choices: [present, absent]
+        default: present
+        description: Install or remove the service.
+      syncthing_puid:
+        type: str
+        default: id -u
+        description: User ID to own the service.
+      syncthing_pgid:
+        type: str
+        default: id -g
+        description: Group ID to own the service.
+      syncthing_folders:
+        type: list
+        elements: dict
+        options:
+          label: {type: str, required: true}
+          id: {type: str, required: true}
+      syncthing_devices:
+        type: list
+        elements: dict
+        options:
+          name: {type: str, required: true}
+          id: {type: str, required: true}

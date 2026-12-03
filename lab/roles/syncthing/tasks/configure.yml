@@ -1,0 +1,131 @@
+---
+- name: Check usage statistics
+  ansible.builtin.command: grep -q '<urAccepted>-1' /opt/homelab/etc/syncthing/config.xml
+  register: __myservice_uraccepted
+  changed_when: false
+  failed_when: __myservice_uraccepted.rc > 1   # 0 = found, 1 = not found, 2+ = real error
+
+- name: Disable usage statistics
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config options uraccepted set -- -1"
+  when: __myservice_uraccepted.rc == 1
+
+# no_log
+# - "{{ syncthing_cli }} config gui user set admin"
+# - "{{ syncthing_cli }} config gui password set {{ vault_syncthing_gui_pass }}"
+
+- name: Get local Syncthing system info
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} show system"
+  register: __syncthing_system
+  changed_when: false
+
+- name: Set local Syncthing device ID fact
+  ansible.builtin.set_fact:
+    __syncthing_my_id: "{{ (__syncthing_system.stdout | from_json).myID }}"
+
+- name: Get current local Syncthing device name
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config devices {{ __syncthing_my_id }} name get"
+  register: __syncthing_current_name
+  changed_when: false
+
+- name: Get hostname
+  ansible.builtin.command:
+    argv:
+      - hostname
+  register: __syncthing_hostname
+  changed_when: false
+
+- name: Set local Syncthing device name
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config devices {{ __syncthing_my_id }} name set {{ __syncthing_hostname.stdout }}"
+  when: __syncthing_current_name.stdout | trim != __syncthing_hostname
+
+- name: Set default versioning simple
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config defaults folder versioning type set simple"
+
+- name: Set default retention to 5 copies
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config defaults folder versioning params set keep 5"
+
+- name: Set default permission sync off
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config defaults folder ignore-perms set true"
+
+- name: Get existing configured devices
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config devices list"
+  register: __syncthing_devices
+  changed_when: false
+
+- name: Add remote device if missing
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: >
+      {{ syncthing_cli }} config devices add
+      --device-id "{{ item.id }}"
+      --name "{{ item.name }}"
+  loop: "{{ syncthing_devices | default([], true) }}"
+  when: item.id not in __syncthing_devices.stdout_lines
+
+- name: Get existing configured folders
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config folders list"
+  register: __syncthing_folders
+  changed_when: false
+
+- name: Add folder if missing
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: >
+      {{ syncthing_cli }} config folders add
+      --id "{{ item.id }}"
+      --label "{{ item.label }}"
+      --path "/data1/{{ item.id }}"
+  loop: "{{ syncthing_folders | default([], true) }}"
+  when: item.id not in __syncthing_folders.stdout_lines
+
+- name: Share folder with remote devices
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: >-
+      {{ syncthing_cli }} config folders {{ item.0.id }}
+      devices add --device-id {{ item.1.id }}
+  loop: "{{ syncthing_folders | product(syncthing_devices | default([], true)) | list }}"
+  loop_control:
+    label: "{{ item.0.label }} <-> {{ item.1.name }}"

@@ -1,0 +1,50 @@
+---
+- name: Create Homelab Service Directories
+  become: true
+  ansible.builtin.file:
+    path: "/opt/homelab/{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "docker/syncthing"
+    - "etc"
+    - "var"
+
+- name: Enable User R/W
+  become: true
+  ansible.builtin.file:
+    path: "/opt/homelab/{{ item }}"
+    state: directory
+    owner: "{{ syncthing_puid }}"
+    group: "{{ syncthing_pgid }}"
+    mode: "0755"
+  loop:
+    - "etc/syncthing"
+    - "var/syncthing"
+
+- name: Deploy Compose
+  become: true
+  ansible.builtin.copy:
+    src: "files/compose.yaml"
+    dest: "/opt/homelab/docker/syncthing/compose.yaml"
+    mode: "0644"
+
+- name: Render Environment
+  become: true
+  ansible.builtin.template:
+    src: "templates/env.j2"
+    dest: "/opt/homelab/docker/syncthing/.env"
+    mode: "0644"
+
+- name: Ensure Docker is running
+  become: true
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Docker Compose
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "/opt/homelab/docker/syncthing"
+    state: present
