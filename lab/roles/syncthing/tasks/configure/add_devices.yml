@@ -1,0 +1,22 @@
+---
+- name: Configure - Get existing configured devices
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config devices list"
+  register: __syncthing_devices
+  changed_when: false
+
+- name: Configure - Add remote device if missing
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: >
+      {{ syncthing_cli }} config devices add
+      --device-id "{{ item.id }}"
+      --name "{{ item.name }}"
+  loop: "{{ syncthing_devices | default([], true) }}"
+  when: item.id not in __syncthing_devices.stdout_lines
+  notify: Share Folders

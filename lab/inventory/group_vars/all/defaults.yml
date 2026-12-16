@@ -1,0 +1,5 @@
+---
+homelab_root: /opt/homelab
+homelab_config: "{{ homelab_root }}/etc"
+homelab_data: "{{ homelab_root }}/var"
+homelab_docker: "{{ homelab_root }}/docker"

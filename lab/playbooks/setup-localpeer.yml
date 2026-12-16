@@ -1,0 +1,11 @@
+---
+# ansible-playbook playbooks/setup-localpeer.yml
+- name: Setup Local Peer
+  hosts: localhost
+  any_errors_fatal: true
+  vars_prompt:
+    - name: ansible_become_password
+      prompt: "BECOME password"
+      private: true
+  roles:
+    - role: syncthing

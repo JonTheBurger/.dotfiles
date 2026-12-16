@@ -52,7 +52,7 @@ help: ## Shows this message
 
 .venv: ## Create virtual environment for development
 	uv sync --all-extras --all-groups
-	uv run ansible-galaxy collection install -r collections/requirements.yml
+	uv run ansible-galaxy collection install -r requirements.yml
 
 clean: ## Delete build artifacts
 	rm -rf .artifacts .build .cache
@@ -77,7 +77,7 @@ lint: lint.ruff lint.pyrefly lint.ansible ## Run static analysis (lint.<tool> to
 test: ## Run unit tests
 	uv run pytest
 
-check: lint test ## Run pre-commit checks
+check: lint test docs ## Run pre-commit checks
 
 fmt: ## Format source code
 	uv run ruff format
@@ -87,8 +87,8 @@ format: fmt
 fix: fmt ## Fix auto-fixable problems
 	uv run ruff check ${RUFF_FLAGS} --fix
 
-doc: ## Generate documentation
-	uv run ansible-docsmith generate roles/syncthing
+docs: ## Generate documentation
+	uv run ansible-docsmith generate
 
 run:
 	uv run homelab

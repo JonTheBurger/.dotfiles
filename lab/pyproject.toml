@@ -44,6 +44,9 @@ strict = true
 [tool.pyrefly]
 check-unannotated-defs = true
 
+[tool.pytest]
+cache_dir = ".cache/pytest"
+
 [tool.ruff]
 cache-dir = ".cache/ruff"
 line-length = 120

@@ -1,0 +1,12 @@
+---
+- name: Share Folders
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: >-
+      {{ syncthing_cli }} config folders {{ item.0.id }}
+      devices add --device-id {{ item.1.id }}
+  loop: "{{ syncthing_folders | product(syncthing_devices | default([], true)) | list }}"
+  loop_control:
+    label: "{{ item.0.label }} <-> {{ item.1.name }}"

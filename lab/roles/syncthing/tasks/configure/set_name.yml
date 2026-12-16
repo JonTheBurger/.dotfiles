@@ -1,0 +1,37 @@
+---
+- name: Configure - Get local Syncthing system info
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} show system"
+  register: __syncthing_system
+  changed_when: false
+
+- name: Configure - Set local Syncthing device ID fact
+  ansible.builtin.set_fact:
+    __syncthing_my_id: "{{ (__syncthing_system.stdout | from_json).myID }}"
+
+- name: Configure - Get current local Syncthing device name
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config devices {{ __syncthing_my_id }} name get"
+  register: __syncthing_current_name
+  changed_when: false
+
+- name: Configure - Get hostname
+  ansible.builtin.command:
+    argv:
+      - hostname
+  register: __syncthing_hostname
+  changed_when: false
+
+- name: Configure - Set local syncthing device name
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config devices {{ __syncthing_my_id }} name set {{ __syncthing_hostname.stdout }}"
+  when: __syncthing_current_name.stdout != __syncthing_hostname.stdout

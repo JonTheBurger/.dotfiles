@@ -1,6 +1,6 @@
 ---
-- name: Docker Compose
+- name: Restart - Docker Compose
   become: true
   community.docker.docker_compose_v2:
-    project_src: "/opt/homelab/docker/syncthing"
+    project_src: "{{ homelab_docker }}/syncthing"
     state: restarted

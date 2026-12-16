@@ -1,0 +1,10 @@
+---
+# This file collects example variables you probably want to override.
+#   Be sure to also look at inventory/group_vars/all/defaults.yml and role defaults/main.yml files.
+# Create an override.yml in:
+# - inventory/group_vars/all/override.yml
+# - inventory/group_vars/<group_name>/override.yml
+# - inventory/host_vars/<host_name>/override.yml
+syncthing_devices:
+  - name: Phone
+    id: XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX

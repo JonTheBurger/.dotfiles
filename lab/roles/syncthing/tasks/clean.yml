@@ -1,28 +1,28 @@
 ---
-- name: Check compose path
+- name: Clean - Check compose path
   ansible.builtin.stat:
-    path: "/opt/homelab/docker/syncthing"
+    path: "{{ homelab_docker }}/syncthing"
   register: __syncthing_docker
 
-- name: Stop service
+- name: Clean - Stop service
   become: true
   community.docker.docker_compose_v2:
-    project_src: "/opt/homelab/docker/syncthing"
+    project_src: "{{ homelab_docker }}/syncthing"
     state: absent
   when: __syncthing_docker.stat.exists
 
-- name: Remove config
+- name: Clean - Remove config
   become: true
   ansible.builtin.file:
-    path: "/opt/homelab/{{ item }}"
+    path: "{{ item }}"
     state: absent
   loop:
-    - "etc/syncthing"
-    - "docker/syncthing"
+    - "{{ homelab_docker }}/syncthing"
+    - "{{ homelab_config }}/syncthing"
 
-- name: Remove data
+- name: Clean - Remove data
   become: true
   ansible.builtin.file:
-    path: "/opt/homelab/var/syncthing"
+    path: "{{ homelab_data }}/syncthing"
     state: absent
   tags: [never, force]

@@ -1,4 +1,4 @@
 *.log
+.ansible/collections/ansible_collections/*
 .cache/
-collections/ansible_collections/*
 credentials.nix

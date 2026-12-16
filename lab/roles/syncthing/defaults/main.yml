@@ -21,6 +21,7 @@ syncthing_puid: "{{ lookup('env', 'SUDO_UID') | default(ansible_facts['user_uid'
 # - Required: No
 # - Default: id -g
 syncthing_pgid: "{{ lookup('env', 'SUDO_GID') | default(ansible_facts['user_gid'], true) }}"
+
 syncthing_folders:
   - label: Notes
     id: notes

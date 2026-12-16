@@ -1,0 +1,23 @@
+---
+- name: Configure - Get existing configured folders
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config folders list"
+  register: __syncthing_folders
+  changed_when: false
+
+- name: Configure - Add folder if missing
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: >
+      {{ syncthing_cli }} config folders add
+      --id "{{ item.id }}"
+      --label "{{ item.label }}"
+      --path "/data1/{{ item.id }}"
+  loop: "{{ syncthing_folders | default([], true) }}"
+  when: item.id not in __syncthing_folders.stdout_lines
+  notify: Share Folders

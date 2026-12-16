@@ -1,0 +1,14 @@
+---
+- name: Configure - Get usage statistics
+  ansible.builtin.command: grep -q '<urAccepted>-1' {{ homelab_config }}/syncthing/config.xml
+  register: __syncthing_uraccepted
+  changed_when: false
+  failed_when: __syncthing_uraccepted.rc > 1   # 0 = found, 1 = not found, 2+ = real error
+
+- name: Configure - Set usage statistics
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config options uraccepted set -- -1"
+  when: __syncthing_uraccepted.rc == 1

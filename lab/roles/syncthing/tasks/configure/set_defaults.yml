@@ -1,0 +1,34 @@
+---
+- name: Configure - Get default versioning
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config defaults folder versioning type get"
+  register: __syncthing_versioning
+  changed_when: false
+
+- name: Configure - Set default versioning simple
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config defaults folder versioning type set simple"
+  when: __syncthing_versioning.stdout != "simple"
+
+- name: Configure - Get default retention
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config defaults folder versioning params get keep"
+  register: __syncthing_keep
+  changed_when: false
+
+- name: Configure - Set default retention to 5 copies
+  become: true
+  community.docker.docker_container_exec:
+    container: syncthing
+    user: "{{ syncthing_puid }}:{{ syncthing_pgid }}"
+    command: "{{ syncthing_cli }} config defaults folder versioning params set keep 5"
+  when: __syncthing_keep.stdout != "5"

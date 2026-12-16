@@ -1,8 +1,49 @@
 # Home Lab
 
-## Docker
+Self-hosted services and configuration setup managed via [Ansible].
 
-Docker services are deployed via Docker compose in Ansible roles. They use the following directories:
+Makefile aliases are provided for ease of development:
+
+- `make .venv`: set up environment, once worktree
+- `make check`: run lint, test, and docs
+- `make fix`: format code, apply linter auto-fixes
+
+## Services
+
+The following services are supported:
+
+- [syncthing] to synchronize Obsidian notes peer-to-peer
+
+## Layout
+
+This Ansible project groups its control files by the following directories:
+
+### Inventory
+
+Contains the hosts (computers) that can be controlled by Ansible, as well as any variables specific to those hosts.
+Hosts are organized into one of 3 groups: "prod" (production), "stage" (staging), and "local" (localhost).
+This is useful for the staging group, which sets different URLs and writes to different directories than production.
+Users can add `override.yml` files to change variables for all hosts / a group / a host.
+Start with `inventory/group_vars/all/override.yml`.
+See `inventory/override.example.yml` for details.
+
+### Roles
+
+A role describes the "role" a host can perform once the role has been applied to said host.
+Each service is contained within a role which sets up its Docker container and configures it.
+For example, a host with the "syncthing" role applied to it runs the syncthing service.
+Roles may have prerequisites, such as Docker being installed.
+Good roles are "idempotent," meaning they can be rerun without making any changes the second time.
+See the roles' `README.md` files for more details per-role.
+
+### Playbooks
+
+A playbook is a mapping of hosts to roles.
+For example, `ansible-playbook playbooks/setup-localpeer.yml` configures the current machine as a syncthing peer.
+
+## Footprint
+
+The home lab scripts create outputs in the following locations by default:
 
 - `/opt/homelab/docker/<service>`, for the `compose.yaml`, `compose.override.yaml`, and `.env`
 - `/opt/homelab/etc/<service>`, for service configuration
@@ -10,69 +51,5 @@ Docker services are deployed via Docker compose in Ansible roles. They use the f
 
 ------------------------------------------------------------------------------------------------------------------------
 
-- OpenBao?
-- Bitwarden?
-- NextCloud
-- Grafana
-    - https://nixos.wiki/wiki/Grafana
-    - Prometheus
-- Minecraft
-- Forgeo
-- SonarQube
-    - https://gist.github.com/aborsu/7ca170528686c8d11dea
-- Nexus
-    - https://github.com/NixOS/nixpkgs/blob/master/nixos/modules/services/web-apps/nexus.nix
-
-homelab nextcloud.homelab grafana.homelab nexus.homelab minecraft.homelab gitlab.homelab sonarqube.homelab
-
-```bash
-sudo mkdir -p /etc/secret
-echo "super-admin-pass" | sudo tee /etc/secret/nextcloud-admin-pass
-sudo chmod 600 /etc/secret/nextcloud-admin-pass
-```
-
-```nix
-systemd.services."nextcloud-setup".serviceConfig = {
-  LoadCredential = [ "admin-pass:/etc/secret/nextcloud-admin-pass" ];
-};
-systemd.services.my-app = {
-  description = "My app with DB password via systemd credentials";
-  wantedBy = [ "multi-user.target" ];
-
-  serviceConfig = {
-    # Dynamic user: systemd creates an ephemeral user (like uid 61111)
-    DynamicUser = true;
-
-    # Copy the secret into /run/credentials/my-app/db-pass
-    LoadCredential = [ "db-pass:/etc/secret/db-pass" ];
-
-    # Run your app, pointing it at the credential file
-    ExecStart = ''
-      ${pkgs.bash}/bin/bash -c '
-        echo "DB password is: $(cat /run/credentials/my-app/db-pass)"
-        exec sleep infinity
-      ''
-    '';
-
-    # Security hardening (optional but good practice)
-    NoNewPrivileges = true;
-    ProtectSystem = "strict";
-    ProtectHome = true;
-    PrivateTmp = true;
-    PrivateDevices = true;
-    ProtectKernelTunables = true;
-    ProtectKernelModules = true;
-    ProtectControlGroups = true;
-  };
-};
-```
-
-```nix
-# Some programs need SUID wrappers, can be configured further or are
-# started in user sessions.
-programs.mtr.enable = true;
-programs.gnupg.agent = {
-  enable = true;
-  enableSSHSupport = true;
-};
-```
+[Ansible]: https://docs.ansible.com/projects/ansible/latest/index.html
+[syncthing]: roles/syncthing/README.md

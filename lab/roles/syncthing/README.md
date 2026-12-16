@@ -1,6 +1,22 @@
 # Ansible role: `syncthing`
 
-FIXME Add role description here.
+[Syncthing](https://syncthing.net/) is a secure peer-to-peer file sync service.
+I install this on each peer to sync [Obsidian](https://obsidian.md/) notes.
+See [Syncthing-Fork](https://play.google.com/store/apps/details?id=com.github.catfriend1.syncthingandroid&hl=en_US) for
+Android.
+
+## Example
+
+```yaml
+  roles:
+    - role: syncthing
+      syncthing_devices:
+        - name: Phone
+          id: XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX
+      syncthing_folders:
+        - label: Notes
+          id: notes
+```
 
 <!-- ANSIBLE DOCSMITH MAIN START -->
 
@@ -121,26 +137,6 @@ Group ID to own the service.
 
 ## Dependencies<a id="dependencies"></a>
 
-See `dependencies` in [`meta/main.yml`](./meta/main.yml).
-
-
-## Compatibility<a id="compatibility"></a>
-
-See `min_ansible_version` in [`meta/main.yml`](./meta/main.yml).
-
-
-## Licensing, copyright<a id="licensing-copyright"></a>
-
-<!--REUSE-IgnoreStart-->
-Copyright (c) [FIXME YYYY Your Name]
-
-[FIXME Adapt license:
-This project is licensed under the GNU General Public License v3.0 or later
-(SPDX-License-Identifier: `GPL-3.0-or-later`)].
-<!--REUSE-IgnoreEnd-->
-
-
-## Author information
-
-This project was created and is maintained by [FIXME Your Name].
-
+- **Target System**:
+    - Docker
+    - Docker Compose
