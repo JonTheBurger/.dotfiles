@@ -36,8 +36,6 @@ vim.api.nvim_set_keymap("i", "\\Phi", "Φ", {})
 vim.api.nvim_set_keymap("i", "\\Psi", "Ψ", {})
 vim.api.nvim_set_keymap("i", "\\Omega", "Ω", {})
 
-vim.api.nvim_set_keymap("i", "\\paragraph", "¶", {})
-vim.api.nvim_set_keymap("i", "\\section", "§", {})
 vim.api.nvim_set_keymap("i", "\\par", "¶", {})
 vim.api.nvim_set_keymap("i", "\\sec", "§", {})
 
@@ -66,6 +64,29 @@ vim.api.nvim_set_keymap("i", "\\deg", "°", {})
 vim.api.nvim_set_keymap("i", "\\nabla", "∇", {})
 vim.api.nvim_set_keymap("i", "\\partial", "∂", {})
 vim.api.nvim_set_keymap("i", "\\+=", "±", {})
+
+vim.api.nvim_set_keymap("i", "\\union", "∪", {})
+vim.api.nvim_set_keymap("i", "\\intersect", "∩", {})
+vim.api.nvim_set_keymap("i", "\\empty", "∅", {})
+vim.api.nvim_set_keymap("i", "\\within", "∈", {})
+vim.api.nvim_set_keymap("i", "\\without", "∉", {})
+vim.api.nvim_set_keymap("i", "\\xor", "⊕", {})
+
+vim.api.nvim_set_keymap("i", "\\left", "←", {})
+vim.api.nvim_set_keymap("i", "\\right", "→", {})
+vim.api.nvim_set_keymap("i", "\\up", "↑", {})
+vim.api.nvim_set_keymap("i", "\\down", "↓", {})
+
+vim.api.nvim_set_keymap("i", "\\warn", "⚠", {})
+vim.api.nvim_set_keymap("i", "\\star", "★", {})
+
+vim.api.nvim_set_keymap("i", "\\cmd", "⌘", {})
+vim.api.nvim_set_keymap("i", "\\opt", "⌥", {})
+vim.api.nvim_set_keymap("i", "\\shift", "⇧", {})
+vim.api.nvim_set_keymap("i", "\\ctrl", "⌃", {})
+vim.api.nvim_set_keymap("i", "\\enter", "⏎", {})
+vim.api.nvim_set_keymap("i", "\\tab", "⇥", {})
+vim.api.nvim_set_keymap("i", "\\backspace", "⌫", {})
 
 vim.api.nvim_set_keymap("i", "\\_1", "₁", {})
 vim.api.nvim_set_keymap("i", "\\_2", "₂", {})

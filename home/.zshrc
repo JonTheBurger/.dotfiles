@@ -74,17 +74,17 @@ fzcmakeb-widget() {
 }
 zle -N fzcmakeb-widget
 
-python_venv() {
-  local MYVENV=./.venv
-  # when you cd into a folder that contains $MYVENV
-  [[ -d $MYVENV ]] && source $MYVENV/bin/activate > /dev/null 2>&1
-  # when you cd into a folder that doesn't
-  [[ ! -d $MYVENV ]] && deactivate > /dev/null 2>&1
-  rehash
-}
-autoload -U add-zsh-hook
-add-zsh-hook chpwd python_venv
-python_venv
+# python_venv() {
+#   local MYVENV=./.venv
+#   # when you cd into a folder that contains $MYVENV
+#   [[ -d $MYVENV ]] && source $MYVENV/bin/activate > /dev/null 2>&1
+#   # when you cd into a folder that doesn't
+#   [[ ! -d $MYVENV ]] && deactivate > /dev/null 2>&1
+#   rehash
+# }
+# autoload -U add-zsh-hook
+# add-zsh-hook chpwd python_venv
+# python_venv
 
 zmodload zsh/complist
 command_not_found_handler() {
@@ -100,6 +100,7 @@ command_not_found_handler() {
   fi
 }
 
+fpath+=~/.zfunc
 autoload -Uz compinit
 if [[ ! -f ~/.zcompdump || ~/.zcompdump -ot ~/.zshrc ]]; then
   compinit
@@ -212,6 +213,7 @@ export CMAKE_EXPORT_COMPILE_COMMANDS='ON'
 export CMAKE_GENERATOR='Ninja'
 export GPG_TTY=$(tty)
 export STARSHIP_LOG='error'
+export PYTHONSTARTUP="$HOME/.config/python/pythonrc.py"
 
 # ======================================================================================
 ## Functions & Aliases

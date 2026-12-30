@@ -8,7 +8,6 @@
     "lua-language-server@3.19.0",
     "lua51Packages.luacheck@1.2.0-1",
     "marksman@2026-02-08",
-    "neocmakelsp@0.11.0",
     "nixd@2.9.2",
     "nixfmt@1.4.0",
     "nixpkgs-lint@1",

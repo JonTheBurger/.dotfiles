@@ -358,189 +358,202 @@ return {
     enabled = not vim.g.vscode,
     dependencies = {
       { "AndreM222/copilot-lualine" },
+      { "milanglacier/minuet-ai.nvim" },
       { "Civitasv/cmake-tools.nvim" },
       { "lewis6991/gitsigns.nvim" },
       { "mfussenegger/nvim-dap" },
       { "nvim-tree/nvim-web-devicons" },
     },
     event = "VeryLazy",
-    opts = {
-      extensions = { "quickfix", "trouble", "overseer" },
-      options = {
-        globalstatus = true,
-        component_separators = "",
-        section_separators = "",
-        theme = "onedark",
-        refresh = {
-          refresh_time = 33, -- ~30fps
-        },
-      },
-      sections = {
-        lualine_a = {
-          {
-            "mode",
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then Snacks.picker.help() end
-            end,
-          },
-        },
-        lualine_b = {
-          {
-            function() return present(require("cmake-tools").get_configure_preset()) end,
-            icon = " ",
-            cond = require("cmake-tools").is_cmake_project,
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then require("cmake-tools").select_configure_preset() end
-            end,
-          },
-          {
-            function() return present(require("cmake-tools").get_build_target()) end,
-            icon = " ",
-            cond = require("cmake-tools").is_cmake_project,
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then require("cmake-tools").select_build_target() end
-            end,
-          },
-          {
-            function() return "" end,
-            cond = require("cmake-tools").is_cmake_project,
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then require("cmake-tools").run() end
-            end,
-          },
-          {
-            function() return present(require("cmake-tools").get_launch_target()) end,
-            cond = require("cmake-tools").is_cmake_project,
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then require("cmake-tools").select_launch_target() end
-            end,
-          },
-        },
-        lualine_c = {
-          {
-            function() return "█" end,
-            color = { fg = COLORS.blue },
-            padding = { left = 0, right = 1 }, -- We don't need space before this
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then Snacks.terminal.toggle() end
-            end,
-          },
-          {
-            "o:encoding",
-            fmt = string.upper,
-            cond = hide_in_width,
-            color = { fg = COLORS.green, gui = "bold" },
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then require("grug-far").open({ transient = true }) end
-            end,
-          },
-          {
+    config = function(_, _opts)
+      local ai_status = {}
+      if prefs.ai_inline == "copilot" then
+        ai_status = {
             "copilot",
             show_colors = true,
+          }
+      elseif prefs.ai_inline ~= "" then
+        ai_status = {
+          require("minuet.lualine"),
+          display_name = "provider", -- "provider" | "model" | "both"
+          display_on_idle = true,
+        }
+      end
+      require("lualine").setup({
+        extensions = { "quickfix", "trouble", "overseer" },
+        options = {
+          globalstatus = true,
+          component_separators = "",
+          section_separators = "",
+          theme = "onedark",
+          refresh = {
+            refresh_time = 33, -- ~30fps
           },
-          {
-            function()
-              local clients = vim.lsp.get_clients()
-              for _, client in ipairs(clients) do
-                if client.name ~= "copilot" then return "" .. client.name end
-              end
-              return ""
-            end,
-            icon = "󰡱",
-            color = { fg = COLORS.white },
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then require("!silent Trouble symbols") end
-            end,
-          },
-          {
-            "%=",
-          },
-          {
-            "branch",
-            icon = "",
-            color = { fg = COLORS.violet, gui = "bold" },
-            on_click = function(n, _mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if n == 1 then vim.cmd("CodeDiff") end
-            end,
-          },
-          {
-            "diff",
-            symbols = { added = " ", modified = "󰝤 ", removed = " " },
-            diff_color = {
-              added = { fg = COLORS.green },
-              modified = { fg = COLORS.orange },
-              removed = { fg = COLORS.red },
+        },
+        sections = {
+          lualine_a = {
+            {
+              "mode",
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then Snacks.picker.help() end
+              end,
             },
-            cond = hide_in_width,
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then require("gitsigns").blame() end
-            end,
           },
-        },
-        lualine_x = {
-          {
-            "filesize",
-            cond = buffer_not_empty,
-          },
-          { "progress", color = { fg = COLORS.fg, gui = "bold" } },
-          { "location" },
-        },
-        lualine_y = {
-          {
-            "diagnostics",
-            sources = { "nvim_diagnostic" },
-            symbols = { error = " ", warn = " ", info = " " },
-            diagnostics_color = {
-              color_error = { fg = COLORS.red },
-              color_warn = { fg = COLORS.yellow },
-              color_info = { fg = COLORS.cyan },
+          lualine_b = {
+            {
+              function() return present(require("cmake-tools").get_configure_preset()) end,
+              icon = " ",
+              cond = require("cmake-tools").is_cmake_project,
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then require("cmake-tools").select_configure_preset() end
+              end,
             },
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then vim.cmd("!silent Trouble diagnostics toggle win.position=right") end
-            end,
+            {
+              function() return present(require("cmake-tools").get_build_target()) end,
+              icon = " ",
+              cond = require("cmake-tools").is_cmake_project,
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then require("cmake-tools").select_build_target() end
+              end,
+            },
+            {
+              function() return "" end,
+              cond = require("cmake-tools").is_cmake_project,
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then require("cmake-tools").run() end
+              end,
+            },
+            {
+              function() return present(require("cmake-tools").get_launch_target()) end,
+              cond = require("cmake-tools").is_cmake_project,
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then require("cmake-tools").select_launch_target() end
+              end,
+            },
           },
-          {
-            "neocov",
+          lualine_c = {
+            {
+              function() return "█" end,
+              color = { fg = COLORS.blue },
+              padding = { left = 0, right = 1 }, -- We don't need space before this
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then Snacks.terminal.toggle() end
+              end,
+            },
+            {
+              "o:encoding",
+              fmt = string.upper,
+              cond = hide_in_width,
+              color = { fg = COLORS.green, gui = "bold" },
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then require("grug-far").open({ transient = true }) end
+              end,
+            },
+            ai_status,
+            {
+              function()
+                local clients = vim.lsp.get_clients()
+                for _, client in ipairs(clients) do
+                  if client.name ~= "copilot" then return "" .. client.name end
+                end
+                return ""
+              end,
+              icon = "󰡱",
+              color = { fg = COLORS.white },
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then require("!silent Trouble symbols") end
+              end,
+            },
+            {
+              "%=",
+            },
+            {
+              "branch",
+              icon = "",
+              color = { fg = COLORS.violet, gui = "bold" },
+              on_click = function(n, _mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if n == 1 then vim.cmd("CodeDiff") end
+              end,
+            },
+            {
+              "diff",
+              symbols = { added = " ", modified = "󰝤 ", removed = " " },
+              diff_color = {
+                added = { fg = COLORS.green },
+                modified = { fg = COLORS.orange },
+                removed = { fg = COLORS.red },
+              },
+              cond = hide_in_width,
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then require("gitsigns").blame() end
+              end,
+            },
           },
-          {
-            "overseer",
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then vim.cmd("!silent OverseerToggle") end
-            end,
+          lualine_x = {
+            {
+              "filesize",
+              cond = buffer_not_empty,
+            },
+            { "progress", color = { fg = COLORS.fg, gui = "bold" } },
+            { "location" },
+          },
+          lualine_y = {
+            {
+              "diagnostics",
+              sources = { "nvim_diagnostic" },
+              symbols = { error = " ", warn = " ", info = " " },
+              diagnostics_color = {
+                color_error = { fg = COLORS.red },
+                color_warn = { fg = COLORS.yellow },
+                color_info = { fg = COLORS.cyan },
+              },
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then vim.cmd("!silent Trouble diagnostics toggle win.position=right") end
+              end,
+            },
+            {
+              "neocov",
+            },
+            {
+              "overseer",
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then vim.cmd("!silent OverseerToggle") end
+              end,
+            },
+          },
+          lualine_z = {
+            {
+              "filename",
+              cond = buffer_not_empty,
+              color = { gui = "bold" },
+              on_click = function(n, mouse)
+                if not CLICKABLE_WIDGETS then return end
+                if (n == 1) and (mouse == "l") then vim.cmd("!silent UndotreeToggle") end
+              end,
+            },
           },
         },
-        lualine_z = {
-          {
-            "filename",
-            cond = buffer_not_empty,
-            color = { gui = "bold" },
-            on_click = function(n, mouse)
-              if not CLICKABLE_WIDGETS then return end
-              if (n == 1) and (mouse == "l") then vim.cmd("!silent UndotreeToggle") end
-            end,
-          },
+        inactive_sections = {
+          lualine_a = {},
+          lualine_b = {},
+          lualine_c = {},
+          lualine_x = {},
+          lualine_y = { { "filesize" }, { "progress" }, { "location" }, { "filename" } },
+          lualine_z = {},
         },
-      },
-      inactive_sections = {
-        lualine_a = {},
-        lualine_b = {},
-        lualine_c = {},
-        lualine_x = {},
-        lualine_y = { { "filesize" }, { "progress" }, { "location" }, { "filename" } },
-        lualine_z = {},
-      },
-    },
+      })
+    end,
   },
 }

@@ -5,7 +5,7 @@
     (string
       (string_content) @injection.content)
     )
-  (#set! injection.language "markdown")
+  (#set! injection.language "rst")
 )
 
 ; Function Docstrings are markdown
@@ -14,7 +14,7 @@
     (expression_statement
       (string
         (string_content) @injection.content
-        (#set! injection.language "markdown")
+        (#set! injection.language "rst")
       )
     )
   )

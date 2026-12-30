@@ -34,8 +34,8 @@ local M = {}
 -- "gpt-4o-mini"
 -- "gpt-4o"
 M.ai_model = "" -- "claude-sonnet-4.6"
-M.ai_chat = "llama" -- "opencode", "copilot"
-M.ai_inline = "llama" -- "copilot"
+M.ai_chat = "llama"
+M.ai_inline = "llama"
 
 M.ts_languages = {
   "bash",

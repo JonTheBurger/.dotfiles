@@ -32,7 +32,7 @@ return {
       vim.api.nvim_create_autocmd("User", {
         pattern = "BlinkCmpMenuOpen",
         callback = function()
-          if require("config.prefs").ai_model ~= "" then require("copilot.suggestion").dismiss() end
+          if require("config.prefs").ai_model == "copilot" then require("copilot.suggestion").dismiss() end
           vim.b.copilot_suggestion_hidden = true
         end,
       })
@@ -103,7 +103,11 @@ return {
       sources = {
         default = function()
           local srcs = { "snippets", "lsp", "path" }
-          if require("config.prefs").ai_inline ~= "" then srcs[#srcs] = require("config.prefs").ai_inline end
+          if require("config.prefs").ai_inline == "copilot" then
+            srcs[#srcs] = "copilot"
+          elseif require("config.prefs").ai_inline ~= "" then
+            srcs[#srcs] = "minuet"
+          end
           if vim.startswith(vim.bo.filetype, "dap") then
             table.insert(srcs, "dap")
             table.insert(srcs, "buffer")
@@ -123,17 +127,17 @@ return {
             name = "copilot",
             async = true,
           },
-          llama = {
+          minuet = {
             score_offset = 10,
-            module = "blink-copilot",
-            name = "llama",
+            name = "minuet",
+            module = "minuet.blink",
             async = true,
             opts = {
               endpoint = "http://localhost:9931/v1/chat/completions",
               model = "local-model",
               labels = {
-                request = "    llama...",
-                suggestion = "   llama",
+                request = "minuet...",
+                suggestion = "-> minuet",
               },
             },
           },
@@ -186,6 +190,47 @@ return {
       },
 
       signature = { enabled = true },
+
+      ---@diagnostic disable-next-line: missing-fields
+      fuzzy = {
+        sorts = {
+          function(a, b)
+            if vim.bo.filetype ~= "python" or a.source_id ~= "lsp" or b.source_id ~= "lsp" then
+              return nil
+            end
+
+            local pydantic_builtins = {
+              model_computed_fields = true,
+              model_config = true,
+              model_construct = true,
+              model_copy = true,
+              model_dump = true,
+              model_dump_json = true,
+              model_extra = true,
+              model_fields = true,
+              model_fields_set = true,
+              model_json_schema = true,
+              model_parametrized_name = true,
+              model_post_init = true,
+              model_rebuild = true,
+              model_validate = true,
+              model_validate_json = true,
+              model_validate_strings = true,
+            }
+
+            local a_is_pydantic = pydantic_builtins[a.label] == true
+            local b_is_pydantic = pydantic_builtins[b.label] == true
+
+            if a_is_pydantic ~= b_is_pydantic then
+              return not a_is_pydantic
+            end
+          end,
+
+          -- Fall back to blink.cmp's default sorting pipeline
+          "score",
+          "sort_text",
+        }
+      }
     },
   },
   {

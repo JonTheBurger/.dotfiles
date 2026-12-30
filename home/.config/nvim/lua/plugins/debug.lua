@@ -102,6 +102,7 @@ return {
               command = "python",
               args = { "-m", "debugpy.adapter" },
               options = { source_filetype = "python" },
+              justMyCode = false,
             })
           end
         end,
@@ -207,6 +208,7 @@ return {
           request = "launch",
           name = "python launch file",
           program = "${file}",
+          args = require("config.fn").pick.args,
           cwd = "${workspaceFolder}",
           -- pythonPath = require("config.fn").os.find_python,
         },

@@ -1,92 +1,5 @@
+-- TODO: https://github.com/milanglacier/minuet-ai.nvim
 return {
-  {
-    -- https://github.com/copilotlsp-nvim/copilot-lsp
-    "copilotlsp-nvim/copilot-lsp",
-    enabled = require("config.prefs").ai_inline ~= "",
-    event = { "LspAttach" },
-    config = {
-      nes = {
-        move_count_threshold = 3,
-      },
-    },
-    init = function() vim.g.copilot_nes_debounce = 3000 end,
-  },
-  {
-    -- https://github.com/zbirenbaum/copilot.lua
-    "zbirenbaum/copilot.lua",
-    enabled = require("config.prefs").ai_inline ~= "",
-    dependencies = {
-      "copilotlsp-nvim/copilot-lsp",
-    },
-    cmd = {
-      "Copilot",
-    },
-    event = { "LspAttach" },
-    keys = {
-      -- stylua: ignore start
-      { "<leader>a?", "<cmd>Copilot panel toggle<CR>", mode = { "n" }, desc = "Toggle AI Suggestion Panel" },
-      { "_A",         "<cmd>Copilot panel toggle<CR>", mode = { "n" }, desc = "Toggle AI Suggestion Panel" },
-      -- stylua: ignore end
-    },
-    opts = {
-      copilot_node_command = require("config.fn").fs.find_vscode_node(),
-      suggestion = {
-        debounce = 2500,
-        trigger_on_accept = true,
-        keymap = {
-          accept = false,
-          accept_word = false,
-          accept_line = false,
-          next = false,
-          prev = false,
-          dismiss = false,
-          toggle_auto_trigger = false,
-        },
-      },
-      nes = {
-        enabled = true,
-        auto_trigger = true,
-        keymap = {
-          accept_and_goto = "<C-y>",
-          accept = false,
-          dismiss = "<Esc>",
-        },
-      },
-      copilot_model = "", -- Empty string selects the default
-      filetypes = {
-        yaml = false,
-        markdown = false,
-        help = false,
-        gitcommit = false,
-        gitrebase = false,
-        hgcommit = false,
-        svn = false,
-        cvs = false,
-        cmake = false,
-        ["."] = false,
-      },
-    },
-    config = function(_, opts)
-      require("copilot").setup(opts)
-      vim.keymap.set({ "n", "i" }, "<C-y>", function()
-        vim.cmd("stopinsert")
-        require("copilot.nes").accept_and_goto()
-      end, { desc = "Copilot NES accept and goto" })
-    end,
-  },
-  {
-    "fang2hou/blink-copilot",
-    enabled = require("config.prefs").ai_inline ~= "",
-    opts = {
-      max_completions = 2,
-      max_attempts = 4,
-      debounce = 3000,
-      auto_refresh = {
-        backward = true,
-        forward = true,
-      },
-    },
-  },
   {
     "olimorris/codecompanion.nvim",
     enabled = require("config.prefs").ai_chat ~= "" or require("config.prefs").ai_inline ~= "" ,
@@ -125,7 +38,7 @@ return {
           llama = function()
             return require("codecompanion.adapters").extend("openai_compatible", {
               env = {
-                url = "http://localhost:9931", -- Your llama.cpp local address
+                url = "http://localhost:9931",
               },
               schema = {
                 model = {
@@ -135,19 +48,6 @@ return {
             })
           end,
         },
-
-        -- llama = function()
-        --   return require("codecompanion.adapters").extend("openai_compatible", {
-        --     env = {
-        --       url = "http://localhost:9931",
-        --     },
-        --     schema = {
-        --       model = {
-        --         default = require("config.prefs").ai_model, -- llama.cpp ignores this name and uses whatever GGUF is loaded
-        --       },
-        --     },
-        --   })
-        -- end,
       },
       strategies = {
         chat = { adapter = require("config.prefs").ai_chat },
@@ -232,5 +132,113 @@ return {
       -- vim.cmd.cabbrev("ai CodeCompanion")
       require("prompts.spinner").init()
     end,
+  },
+  {
+    "milanglacier/minuet-ai.nvim",
+    enabled = require("config.prefs").ai_inline == "llama",
+    opts = {
+      provider = "openai_fim_compatible",
+      n_completions = 1,
+      provider_options = {
+        openai_fim_compatible = {
+          api_key = "TERM",
+          name = "llama.cpp",
+          end_point = "http://localhost:9931/v1/completions",
+          -- model = "qwen2.5-coder",
+        },
+      },
+    },
+  },
+  {
+    -- https://github.com/copilotlsp-nvim/copilot-lsp
+    "copilotlsp-nvim/copilot-lsp",
+    enabled = require("config.prefs").ai_inline == "copilot",
+    event = { "LspAttach" },
+    config = {
+      nes = {
+        move_count_threshold = 3,
+      },
+    },
+    init = function() vim.g.copilot_nes_debounce = 3000 end,
+  },
+  {
+    -- https://github.com/zbirenbaum/copilot.lua
+    "zbirenbaum/copilot.lua",
+    enabled = require("config.prefs").ai_inline == "copilot",
+    dependencies = {
+      "copilotlsp-nvim/copilot-lsp",
+    },
+    cmd = {
+      "Copilot",
+    },
+    event = { "LspAttach" },
+    keys = {
+      -- stylua: ignore start
+      { "<leader>a?", "<cmd>Copilot panel toggle<CR>", mode = { "n" }, desc = "Toggle AI Suggestion Panel" },
+      { "_A",         "<cmd>Copilot panel toggle<CR>", mode = { "n" }, desc = "Toggle AI Suggestion Panel" },
+      -- stylua: ignore end
+    },
+    opts = {
+      copilot_node_command = require("config.fn").fs.find_vscode_node(),
+      suggestion = {
+        debounce = 2500,
+        trigger_on_accept = true,
+        keymap = {
+          accept = false,
+          accept_word = false,
+          accept_line = false,
+          next = false,
+          prev = false,
+          dismiss = false,
+          toggle_auto_trigger = false,
+        },
+      },
+      nes = {
+        enabled = true,
+        auto_trigger = true,
+        keymap = {
+          accept_and_goto = "<C-y>",
+          accept = false,
+          dismiss = "<Esc>",
+        },
+      },
+      copilot_model = "", -- Empty string selects the default
+      filetypes = {
+        yaml = false,
+        markdown = false,
+        help = false,
+        gitcommit = false,
+        gitrebase = false,
+        hgcommit = false,
+        svn = false,
+        cvs = false,
+        cmake = false,
+        ["."] = false,
+      },
+    },
+    config = function(_, opts)
+      require("copilot").setup(opts)
+      vim.keymap.set({ "n", "i" }, "<C-y>", function()
+        vim.cmd("stopinsert")
+        require("copilot.nes").accept_and_goto()
+      end, { desc = "Copilot NES accept and goto" })
+    end,
+  },
+  {
+    "fang2hou/blink-copilot",
+    enabled = require("config.prefs").ai_inline == "copilot",
+    opts = {
+      max_completions = 2,
+      max_attempts = 4,
+      debounce = 3000,
+      auto_refresh = {
+        backward = true,
+        forward = true,
+      },
+    },
+  },
+  {
+    "AndreM222/copilot-lualine",
+    enabled = require("config.prefs").ai_inline == "copilot",
   },
 }
