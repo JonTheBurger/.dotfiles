@@ -1,0 +1,104 @@
+---
+- name: Configure - Remove Shortcuts
+  community.general.kdeconfig:
+    path: "{{ ansible_facts['user_dir'] }}/.config/kglobalshortcutsrc"
+    values:
+      - group: plasmashell
+        key: manage activities
+        value: "none,Meta+Q,Show Activity Switcher"
+      - group: plasmashell
+        key: activate task manager entry 1
+        value: "none,Meta+1,Activate Task Manager Entry 1"
+      - group: plasmashell
+        key: activate task manager entry 2
+        value: "none,Meta+2,Activate Task Manager Entry 2"
+      - group: plasmashell
+        key: activate task manager entry 3
+        value: "none,Meta+3,Activate Task Manager Entry 3"
+      - group: plasmashell
+        key: activate task manager entry 4
+        value: "none,Meta+4,Activate Task Manager Entry 4"
+      - group: plasmashell
+        key: activate task manager entry 5
+        value: "none,Meta+5,Activate Task Manager Entry 5"
+      - group: plasmashell
+        key: activate task manager entry 6
+        value: "none,Meta+6,Activate Task Manager Entry 6"
+      - group: plasmashell
+        key: activate task manager entry 7
+        value: "none,Meta+7,Activate Task Manager Entry 7"
+      - group: plasmashell
+        key: activate task manager entry 8
+        value: "none,Meta+8,Activate Task Manager Entry 8"
+      - group: plasmashell
+        key: activate task manager entry 9
+        value: "none,Meta+9,Activate Task Manager Entry 9"
+      - group: org_kde_powerdevil
+        key: powerProfile
+        value: Battery,Battery\tMeta+B,Switch Power Profile
+      - group: kwin
+        key: Walk Through Windows
+        value: 'Alt+Tab,Alt+Tab\tMeta+Tab,Walk Through Windows'
+      - group: kwin
+        key: Show Desktop
+        value: "none,Meta+D,Peek at Desktop"
+      - group: plasmashell
+        key: next activity
+        value: "none,none,Walk through activities"
+      - group: plasmashell
+        key: previous activity
+        value: "none,none,Walk through activities (Reverse)"
+
+- name: Configure - Add Shortcuts
+  community.general.kdeconfig:
+    path: "{{ ansible_facts['user_dir'] }}/.config/kglobalshortcutsrc"
+    values:
+      - group: kwin
+        key: Window Close
+        value: "Meta+Q,Alt+F4,Close Window"
+      - groups: [services, org.kde.dolphin.desktop]
+        key: _launch
+        value: "Meta+E,none,Dolphin"
+      - groups: [services, preferred-terminal.desktop]
+        key: _launch
+        value: "Meta+Return"
+        # value: "Meta+Return,none,Preferred Terminal"
+      - groups: [services, preferred-browser.desktop]
+        key: _launch
+        value: "Meta+B"
+        # value: "Meta+B,none,Preferred Browser"
+      # Meta+G?
+      - group: kwin
+        key: Overview
+        value: Meta+Tab,Meta+W,Toggle Overview
+      # Numbered Workspaces
+      - group: kwin
+        key: Switch to Desktop 1
+        value: 'Meta+1,Ctrl+F1\tMeta+F1,Switch to Desktop 1'
+      - group: kwin
+        key: Switch to Desktop 2
+        value: 'Meta+2,Ctrl+F2\tMeta+F2,Switch to Desktop 2'
+      - group: kwin
+        key: Switch to Desktop 3
+        value: 'Meta+3,Ctrl+F3\tMeta+F3,Switch to Desktop 3'
+      - group: kwin
+        key: Switch to Desktop 4
+        value: 'Meta+4,Ctrl+F4\tMeta+F4,Switch to Desktop 4'
+      - group: kwin
+        key: Switch to Desktop 5
+        value: 'Meta+5,Ctrl+F5\tMeta+F5,Switch to Desktop 5'
+      - group: kwin
+        key: Window to Desktop 1
+        value: "Meta+Shift+1,none,Window to Desktop 1"
+      - group: kwin
+        key: Window to Desktop 2
+        value: "Meta+Shift+2,none,Window to Desktop 2"
+      - group: kwin
+        key: Window to Desktop 3
+        value: "Meta+Shift+3,none,Window to Desktop 3"
+      - group: kwin
+        key: Window to Desktop 4
+        value: "Meta+Shift+4,none,Window to Desktop 4"
+      - group: kwin
+        key: Window to Desktop 5
+        value: "Meta+Shift+5,none,Window to Desktop 5"

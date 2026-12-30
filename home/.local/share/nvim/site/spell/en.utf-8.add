@@ -967,3 +967,6 @@ zsh
 theming
 taskbar
 arity
+linter
+Makefile
+syncthing

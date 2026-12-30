@@ -1,0 +1,38 @@
+---
+- name: Configure - Create preferred-terminal launcher
+  ansible.builtin.copy:
+    dest: "{{ ansible_facts['user_dir'] }}/.local/share/applications/preferred-terminal.desktop"
+    mode: "0644"
+    content: |
+      [Desktop Entry]
+      Type=Application
+      Name=Preferred Terminal
+      Exec=sh -c 'exec "$(kreadconfig6 --file kdeglobals --group General --key TerminalApplication --default konsole)"'
+      NoDisplay=true
+      X-KDE-GlobalAccel-CommandShortcut=true
+
+- name: Configure - Create preferred-browser launcher
+  ansible.builtin.copy:
+    dest: "{{ ansible_facts['user_dir'] }}/.local/share/applications/preferred-browser.desktop"
+    mode: "0644"
+    content: |
+      [Desktop Entry]
+      Type=Application
+      Name=Preferred Browser
+      Exec=sh -c 'gtk-launch "$(kreadconfig6 --file mimeapps.list --group 'Default Applications' --key x-scheme-handler/http)"'
+      NoDisplay=true
+      X-KDE-GlobalAccel-CommandShortcut=true
+
+- name: Configure - Nightlight
+  community.general.kdeconfig:
+    path: "{{ ansible_facts['user_dir'] }}/.config/kwinrc"
+    values:
+      - group: NightColor
+        key: Active
+        value: "true"
+      - group: NightColor
+        key: NightTemperature
+        value: "2500"
+
+- name: Configure - Shortcuts
+  ansible.builtin.import_tasks: tasks/configure/shortcuts.yml

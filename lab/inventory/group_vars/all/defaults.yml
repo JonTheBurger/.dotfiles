@@ -1,4 +1,5 @@
 ---
+homelab_domain: home.arpa
 homelab_root: /opt/homelab
 homelab_config: "{{ homelab_root }}/etc"
 homelab_data: "{{ homelab_root }}/var"

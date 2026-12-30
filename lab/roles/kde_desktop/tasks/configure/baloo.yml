@@ -1,0 +1,8 @@
+---
+- name: Configure - Disable Baloo
+  community.general.kdeconfig:
+    path: "{{ ansible_facts['user_dir'] }}/.config/krunnerrc"
+    values:
+      - group: Plugins
+        key: baloosearchEnabled
+        value: "false"

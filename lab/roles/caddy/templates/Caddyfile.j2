@@ -1,0 +1,13 @@
+# import /etc/caddy/conf.d/*
+
+auth.home.arpa {
+    reverse_proxy authelia:9091
+}
+
+go.home.arpa {
+    forward_auth authelia:9091 {
+        uri /api/authz/forward-auth
+        copy_headers Remote-User Remote-Groups Remote-Email Remote-Name
+    }
+    reverse_proxy golink:8080
+}

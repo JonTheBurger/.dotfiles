@@ -1,0 +1,5 @@
+# sudo pacman -S base-devel git extra-cmake-modules qt6-tools kwin
+# git frameworkintegration gcc-libs glibc kcmutils kcolorscheme kconfig kcoreaddons kdecoration kguiaddons ki18n kiconthemes kwidgetsaddons kwindowsystem qt6-base qt6-declarative qt6-svg xdg-utils extra-cmake-modules kcmutils5 frameworkintegration5 kconfigwidgets5 kiconthemes5 kwindowsystem5
+#
+# atkinson hyperlegible
+# nerd font

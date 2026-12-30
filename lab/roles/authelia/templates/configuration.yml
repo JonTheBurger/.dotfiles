@@ -1,0 +1,6 @@
+---
+session:
+  cookies:
+    - domain: '{{ homelab_domain }}'
+      authelia_url: 'https://auth.{{ homelab_domain }}'
+      # default_redirection_url: 'https://go.home.arpa'

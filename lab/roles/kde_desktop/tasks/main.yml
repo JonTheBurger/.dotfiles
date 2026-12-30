@@ -1,0 +1,8 @@
+---
+- name: Install
+  ansible.builtin.import_tasks: tasks/install.yml
+  tags: [install]
+
+- name: Configure
+  ansible.builtin.import_tasks: tasks/configure.yml
+  tags: [configure]
