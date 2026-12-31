@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/compose-spec/compose-spec/master/schema/compose-spec.json
+# https://github.com/pi-hole/docker-pi-hole/
+# https://docs.pi-hole.net/
+---
+services:
+  pihole:
+    image: pihole/pihole:${PIHOLE_TAG:-latest}
+    container_name: pihole
+    hostname: pihole
+    restart: unless-stopped
+    environment:
+      TZ: America/New_York # https://en.wikipedia.org/wiki/List_of_tz_database_time_zones
+      FTLCONF_dns_listeningMode: ALL # Required for Docker's default `bridge` network setting for dns listening mode
+      FTLCONF_files_database: /var/pihole/pihole-FTL.db
+      WEBPASSWORD_FILE: pihole_password
+    volumes:
+      - ${HOMELAB_CONFIG:?HOMELAB_CONFIG unset}/pihole:/etc/pihole:Z
+      - ${HOMELAB_DATA:?HOMELAB_DATA unset}/pihole:/var/pihole:Z
+    cap_add:
+      # https://docs.pi-hole.net/docker/configuration/#note-on-capabilities
+      - SYS_NICE  # Optional, if Pi-hole should get some more processing time
+    ports:
+      - 53:53/tcp     # DNS
+      - 53:53/udp     # DNS
+      - 10080:80/tcp  # HTTP
+      - 10443:443/tcp # HTTPS; FTL will generate a self-signed cert
+
+secrets:
+  pihole_password:
+    file: ./secrets/pihole_password

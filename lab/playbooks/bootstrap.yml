@@ -1,0 +1,68 @@
+# ANSIBLE_HOST_KEY_CHECKING=False ansible-playbook playbooks/bootstrap.yml
+---
+- name: Gather target host details
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_prompt:
+    - name: bootstrap_host
+      prompt: "Enter IP / hostname"
+      private: false
+
+  tasks:
+    - name: Add target host dynamically to inventory
+      ansible.builtin.add_host:
+        name: "{{ bootstrap_host }}"
+        groups: bootstrap_targets
+
+- name: Bootstrap Host for Ansible Administration
+  hosts: bootstrap_targets
+  become: true
+
+  vars_prompt:
+
+    - name: bootstrap_ssh_user
+      prompt: "Enter SSH username"
+      private: false
+
+    - name: bootstrap_ssh_pass
+      prompt: "Enter SSH password"
+      private: true
+
+  vars:
+    ssh_public_key_path: "~/.ssh/id_ed25519.pub"
+    ansible_user: "{{ bootstrap_ssh_user }}"
+    ansible_password: "{{ bootstrap_ssh_pass }}"
+    ansible_become_password: "{{ bootstrap_ssh_pass }}"
+
+  tasks:
+    - name: Add target host dynamically to inventory
+      ansible.builtin.add_host:
+        name: bootstrap_target
+        groups: bootstrap_targets
+
+    - name: Create the dedicated Ansible user
+      ansible.builtin.user:
+        name: ansible
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    - name: Add control node SSH public key to authorized_keys
+      ansible.posix.authorized_key:
+        user: ansible
+        state: present
+        key: "{{ lookup('file', ssh_public_key_path) }}"
+
+    - name: Grant passwordless sudo to the Ansible user
+      ansible.builtin.copy:
+        dest: "/etc/sudoers.d/ansible"
+        content: "ansible ALL=(ALL) NOPASSWD: ALL\n"
+        mode: "0440"
+        validate: "visudo -cf %s"
+
+- name: Install Docker
+  hosts: bootstrap_targets
+  roles:
+    - role: docker

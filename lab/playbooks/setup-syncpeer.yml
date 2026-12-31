@@ -1,5 +1,9 @@
+#!/usr/bin/env ansible-playbook
+#
+# syncthing_devices:
+#   - name: Phone
+#     id: XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX
 ---
-# ansible-playbook playbooks/setup-localpeer.yml
 - name: Setup Local Peer
   hosts: localhost
   any_errors_fatal: true

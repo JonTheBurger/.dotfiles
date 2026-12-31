@@ -1,0 +1,12 @@
+---
+- name: Install - Arch
+  ansible.builtin.include_tasks: install/arch.yml
+  when: ansible_facts['os_family'] == 'Archlinux'
+
+- name: Install - Debian
+  ansible.builtin.include_tasks: install/debian.yml
+  when: ansible_facts['os_family'] == 'Debian'
+
+- name: Install - Redhat
+  ansible.builtin.include_tasks: install/redhat.yml
+  when: ansible_facts['os_family'] == 'RedHat'

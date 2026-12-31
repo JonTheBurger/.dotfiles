@@ -1,0 +1,17 @@
+---
+- name: Install - Docker and Dependencies
+  ansible.builtin.dnf:
+    name:
+      - python3-dnf
+      - python3-libselinux
+      - python3-requests
+      - python3-docker
+      - policycoreutils-python-utils
+      - moby-engine
+      - docker-cli
+      - containerd
+      - docker-compose
+      - docker-compose-switch
+      - docker-buildx
+    state: present
+  notify: Restart docker

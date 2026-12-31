@@ -1,0 +1,28 @@
+---
+- name: Clean - Check compose path
+  ansible.builtin.stat:
+    path: "{{ homelab_docker }}/pihole"
+  register: __pihole_docker
+
+- name: Clean - Stop service
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ homelab_docker }}/pihole"
+    state: absent
+  when: __pihole_docker.stat.exists
+
+- name: Clean - Remove config
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "{{ homelab_docker }}/pihole"
+    - "{{ homelab_config }}/pihole"
+
+- name: Clean - Remove data
+  become: true
+  ansible.builtin.file:
+    path: "{{ homelab_data }}/pihole"
+    state: absent
+  tags: [never, force]

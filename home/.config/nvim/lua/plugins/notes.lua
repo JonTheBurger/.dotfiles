@@ -34,7 +34,12 @@ return {
     opts = {
       filetypes = {
         "markdown", "asciidoc"
-      }
+      },
+      preview = {
+        modes = { "n", "no", "c" },
+        hybrid_modes = { "n" },
+        linewise_hybrid_mode = false,
+      },
     },
     dependencies = { "saghen/blink.cmp" },
   }

@@ -1,0 +1,15 @@
+---
+
+# Install or remove the service.
+#
+# - Type: str
+# - Required: No
+# - Default: present
+# - Choices: present, absent
+pihole_state: present
+
+# Password for administrator GUI.
+#
+# - Type: str
+# - Required: No
+pihole_password: ""

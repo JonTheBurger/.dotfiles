@@ -1,12 +1,23 @@
 # Home Lab
 
 Self-hosted services and configuration setup managed via [Ansible].
+This repo provides Makefile aliases for ease of development:
 
-Makefile aliases are provided for ease of development:
-
-- `make .venv`: set up environment, once worktree
+- `make .venv`: set up environment, once per-worktree
 - `make check`: run lint, test, and docs
 - `make fix`: format code, apply linter auto-fixes
+
+## Prerequisites
+
+1. Install the following software on the control node:
+
+    - `make`
+    - `python3`
+    - `sshpass`
+    - `uv`
+
+2. Set up a sudo-enabled user account on the server hosts.
+3. Create DHCP reservations for your hosts by MAC address (`ip link`) on your router.
 
 ## Services
 
@@ -27,6 +38,15 @@ Users can add `override.yml` files to change variables for all hosts / a group /
 Start with `inventory/group_vars/all/override.yml`.
 See `inventory/override.example.yml` for details.
 
+The following physical topology is assumed:
+
+- `local` - The control node localhost.
+- `webserver` - A lightweight machine (e.g. raspi) that acts as the reverse-proxy and hosts critical services.
+- `mini` - A small machine (e.g. mini-pc, old laptop) that can run typical server loads.
+
+> [!INFO]
+> You must configure the IP addresses of these with `override.yml` files or add corresponding names to `/etc/hosts`!
+
 ### Roles
 
 A role describes the "role" a host can perform once the role has been applied to said host.
@@ -39,7 +59,9 @@ See the roles' `README.md` files for more details per-role.
 ### Playbooks
 
 A playbook is a mapping of hosts to roles.
-For example, `ansible-playbook playbooks/setup-localpeer.yml` configures the current machine as a syncthing peer.
+Files under `playbooks/` are marked as executable and can be run directly.
+Advanced usage requires running `ansible-playbook` directly, such as for `--tags "install,configure"`.
+For more information on the individual plays, consult [Plays](./playbooks/README.md).
 
 ## Footprint
 

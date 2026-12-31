@@ -1,0 +1,48 @@
+---
+- name: Configure - Create Docker Group
+  ansible.builtin.group:
+    name: docker
+    state: present
+
+- name: Configure - Start Docker Services
+  ansible.builtin.systemd:
+    name: "{{ item }}"
+    enabled: true
+    state: started
+  loop:
+    - containerd
+    - docker
+
+- name: Configure - /etc/docker/daemon.json
+  ansible.builtin.copy:
+    src: daemon.json
+    dest: /etc/docker/daemon.json
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart docker
+
+- name: Configure - SELinux context for Homelab Service Directories
+  become: true
+  community.general.sefcontext:
+    target: "{{ item }}(/.*)?"
+    setype: container_file_t
+    state: present
+  loop:
+    - "{{ homelab_docker }}"
+    - "{{ homelab_config }}"
+    - "{{ homelab_data }}"
+  when:
+    - ansible_facts['selinux'] is mapping
+    - ansible_facts['selinux']['status'] == 'enabled'
+
+- name: Configure - Create Homelab Service Directories
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ homelab_docker }}"
+    - "{{ homelab_config }}"
+    - "{{ homelab_data }}"

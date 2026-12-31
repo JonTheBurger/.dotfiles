@@ -1,0 +1,6 @@
+---
+- name: Restart pihole
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ homelab_docker }}/pihole"
+    state: restarted

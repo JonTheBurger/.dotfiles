@@ -1,0 +1,12 @@
+---
+- name: Install - Docker and Dependencies
+  community.general.pacman:
+    name:
+      - docker
+      - docker-compose
+      - docker-buildx
+      - python-requests
+      - python-docker
+    state: present
+    update_cache: true
+  notify: Restart docker

@@ -1,4 +1,18 @@
 ---
+- name: Install - Set SELinux context for Homelab Service Directories
+  become: true
+  community.general.sefcontext:
+    target: "{{ item }}(/.*)?"
+    setype: container_file_t
+    state: present
+  loop:
+    - "{{ homelab_docker }}"
+    - "{{ homelab_config }}"
+    - "{{ homelab_data }}"
+  when:
+    - ansible_facts['selinux'] is mapping
+    - ansible_facts['selinux']['status'] == 'enabled'
+
 - name: Install - Create Homelab Service Directories
   become: true
   ansible.builtin.file:

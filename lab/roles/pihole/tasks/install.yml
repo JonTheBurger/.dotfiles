@@ -1,0 +1,49 @@
+---
+- name: Install - Create Service Directories
+  become: true
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ homelab_docker }}/pihole"
+
+- name: Install - Create Secrets Directory
+  ansible.builtin.file:
+    path: "{{ homelab_docker }}/pihole/secrets"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+  become: true
+
+- name: Install - Write Pi-hole password
+  ansible.builtin.copy:
+    content: "{{ pihole_password }}"
+    dest: "{{ homelab_docker }}/pihole/secrets/pihole_password"
+    owner: root
+    group: root
+    mode: "0600"
+  become: true
+  no_log: true
+  register: pihole_secret
+
+- name: Install - Deploy Compose
+  become: true
+  ansible.builtin.copy:
+    src: "files/compose.yaml"
+    dest: "{{ homelab_docker }}/pihole/compose.yaml"
+    mode: "0644"
+
+- name: Install - Render Environment
+  become: true
+  ansible.builtin.template:
+    src: "templates/env.j2"
+    dest: "{{ homelab_docker }}/pihole/.env"
+    mode: "0644"
+
+- name: Install - Docker Compose
+  become: true
+  community.docker.docker_compose_v2:
+    project_src: "{{ homelab_docker }}/pihole"
+    state: present

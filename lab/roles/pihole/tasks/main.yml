@@ -1,0 +1,14 @@
+---
+- name: Install
+  ansible.builtin.import_tasks: tasks/install.yml
+  tags: [install]
+  when: pihole_state == "present"
+
+- name: Configure
+  ansible.builtin.import_tasks: tasks/configure.yml
+  tags: [configure]
+  when: pihole_state == "present"
+
+- name: Clean
+  ansible.builtin.import_tasks: tasks/clean.yml
+  when: pihole_state == "absent"

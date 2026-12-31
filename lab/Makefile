@@ -52,7 +52,7 @@ help: ## Shows this message
 
 .venv: ## Create virtual environment for development
 	uv sync --all-extras --all-groups
-	uv run ansible-galaxy collection install -r requirements.yml
+	# uv run ansible-galaxy collection install -r requirements.yml
 
 clean: ## Delete build artifacts
 	rm -rf .artifacts .build .cache
